@@ -1,20 +1,26 @@
 FROM python:3.11-slim
 
-# Install system dependencies for audio synthesis
 RUN apt-get update && apt-get install -y \
     ffmpeg \
-    libasound2-dev \
-    portaudio19-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy requirements and install
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
 COPY . .
+
+# Ensure all Python packages have __init__.py files
+RUN touch backend/__init__.py \
+    backend/conversation/__init__.py \
+    backend/interruption/__init__.py \
+    backend/llm/__init__.py \
+    backend/stt/__init__.py \
+    backend/tts/__init__.py \
+    backend/utils/__init__.py
+
+ENV PYTHONPATH=/app
 
 EXPOSE 8000
 
